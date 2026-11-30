@@ -8,7 +8,7 @@ from model import NeuralNetwork
 class FitEpochTests(unittest.TestCase):
     def setUp(self):
         self.inputs = np.array([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
-        self.labels = np.array([0, 1, 1, 1])
+        self.labels = np.array([[0], [1], [1], [1]])
 
     def test_zero_epochs_raises(self):
         with self.assertRaises(ValueError):
