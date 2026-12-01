@@ -465,6 +465,14 @@ st.markdown(
 
     }}
 
+
+    .metric-card {{ transition: border-color 0.2s ease, transform 0.2s ease; }}
+    .metric-card:hover {{ border-color: #3a3a52; transform: translateY(-2px); }}
+    .stApp {{ background-image: radial-gradient(#ffffff0a 1px, transparent 1px); background-size: 24px 24px; }}
+    .stButton button {{ transition: transform 0.1s ease, filter 0.2s ease; }}
+    .stButton button:active {{ transform: scale(0.98); }}
+    @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; }} }}
+
     </style>
 
     """,
@@ -1248,6 +1256,8 @@ with st.sidebar:
 
         "Train network",
 
+        icon=":material/play_arrow:",
+
         use_container_width=True,
 
         type="primary",
@@ -1289,7 +1299,7 @@ st.write("")
 
 tab_design, tab_train, tab_predictions, tab_data = st.tabs(
 
-    ["Architecture", "Training", "Predictions", "Dataset"]
+    [":material/hub: Architecture", ":material/show_chart: Training", ":material/psychology: Predictions", ":material/table_chart: Dataset"]
 
 )
 
