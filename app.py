@@ -50,8 +50,7 @@ st.set_page_config(
 
     page_title="Neural Network Studio",
 
-    page_icon="◈",
-
+    
     layout="wide",
 
     initial_sidebar_state="expanded",
@@ -88,13 +87,13 @@ st.markdown(
 
     <style>
 
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap');
 
 
 
     html, body, [class*="css"] {{
 
-        font-family: 'Inter', sans-serif;
+        font-family: 'IBM Plex Sans', sans-serif;
 
     }}
 
@@ -310,7 +309,7 @@ st.markdown(
 
         border: none;
 
-        box-shadow: 0 0 24px #9B8AFB33;
+        
 
     }}
 
@@ -1062,7 +1061,6 @@ def metric_card(label, value, note=""):
 
 with st.sidebar:
 
-    st.markdown('<div class="brand">◈ NN / STUDIO</div>', unsafe_allow_html=True)
 
     st.markdown("## Workspace")
 
@@ -1248,7 +1246,7 @@ with st.sidebar:
 
     train_clicked = st.button(
 
-        "▶  Train network",
+        "Train network",
 
         use_container_width=True,
 
@@ -1260,7 +1258,7 @@ with st.sidebar:
 
     st.markdown("---")
 
-    st.caption("NUMPY ENGINE · EDUCATIONAL USE")
+    st.caption("NumPy engine, for learning")
 
 
 
@@ -1272,7 +1270,6 @@ with st.sidebar:
 
 # ---------------------------------------------------------
 
-st.markdown('<div class="brand">MACHINE LEARNING / PLAYGROUND</div>', unsafe_allow_html=True)
 
 st.markdown('<div class="hero-title">Neural Network<br>Studio.</div>', unsafe_allow_html=True)
 
@@ -1292,7 +1289,7 @@ st.write("")
 
 tab_design, tab_train, tab_predictions, tab_data = st.tabs(
 
-    ["◈  Architecture", "↗  Training", "⌕  Predictions", "▤  Dataset"]
+    ["Architecture", "Training", "Predictions", "Dataset"]
 
 )
 
