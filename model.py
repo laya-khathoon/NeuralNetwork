@@ -57,6 +57,36 @@ class NeuralNetwork:
         self.hidden_layer.update_parameters(learning_rate)
         self.output_layer.update_parameters(learning_rate)
 
+    def save_weights(self, path):
+        """Save both layers' weights and biases to one .npz file."""
+        np.savez(
+            path,
+            hidden_weights=self.hidden_layer.weights,
+            hidden_biases=self.hidden_layer.biases,
+            output_weights=self.output_layer.weights,
+            output_biases=self.output_layer.biases,
+        )
+
+    def load_weights(self, path):
+        """Load weights saved by save_weights. Shapes must match exactly."""
+        data = np.load(path)
+        pairs = (
+            ("hidden_weights", self.hidden_layer.weights),
+            ("hidden_biases", self.hidden_layer.biases),
+            ("output_weights", self.output_layer.weights),
+            ("output_biases", self.output_layer.biases),
+        )
+        for key, target in pairs:
+            if key not in data:
+                raise ValueError(f"Weight file is missing '{key}'.")
+            if data[key].shape != target.shape:
+                raise ValueError(
+                    f"Shape mismatch for '{key}': file has "
+                    f"{data[key].shape}, network expects {target.shape}."
+                )
+        for key, target in pairs:
+            target[...] = data[key]
+
     def summary(self):
         """Return a text summary of the architecture and parameter counts."""
         lines = ["NeuralNetwork summary", "----------------------"]
