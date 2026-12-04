@@ -61,6 +61,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "recall": float(recall),
         "f1_score": float(f1_score),
         "specificity": float(specificity),
+        "balanced_accuracy": float((recall + specificity) / 2),
         "true_positive": int(true_positive),
         "true_negative": int(true_negative),
         "false_positive": int(false_positive),
