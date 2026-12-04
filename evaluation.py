@@ -45,6 +45,11 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         if true_positive + false_negative > 0 else 0.0
     )
 
+    specificity = (
+        true_negative / (true_negative + false_positive)
+        if true_negative + false_positive > 0 else 0.0
+    )
+
     f1_score = (
         2 * precision * recall / (precision + recall)
         if precision + recall > 0 else 0.0
@@ -55,6 +60,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "precision": float(precision),
         "recall": float(recall),
         "f1_score": float(f1_score),
+        "specificity": float(specificity),
         "true_positive": int(true_positive),
         "true_negative": int(true_negative),
         "false_positive": int(false_positive),
