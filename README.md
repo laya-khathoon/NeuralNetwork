@@ -174,6 +174,8 @@ The `evaluation.py` module calculates:
 - Precision
 - Recall
 - F1 score
+- Specificity (true negative rate)
+- Balanced accuracy (average of recall and specificity)
 - True positives, true negatives, false positives, and false negatives
 
 The meaning of the positive class depends on how the dataset encodes its target labels.
