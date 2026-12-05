@@ -176,6 +176,8 @@ The `evaluation.py` module calculates:
 - F1 score
 - Specificity (true negative rate)
 - Balanced accuracy (average of recall and specificity)
+- Negative predictive value (how often a predicted 0 is right)
+- Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
 - True positives, true negatives, false positives, and false negatives
 
 The meaning of the positive class depends on how the dataset encodes its target labels.
