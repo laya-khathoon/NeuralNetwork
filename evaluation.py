@@ -60,6 +60,18 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         if precision + recall > 0 else 0.0
     )
 
+    mcc_denominator = np.sqrt(
+        float(true_positive + false_positive)
+        * float(true_positive + false_negative)
+        * float(true_negative + false_positive)
+        * float(true_negative + false_negative)
+    )
+    matthews_corrcoef = (
+        (float(true_positive) * float(true_negative)
+         - float(false_positive) * float(false_negative)) / mcc_denominator
+        if mcc_denominator > 0 else 0.0
+    )
+
     return {
         "accuracy": float(accuracy),
         "precision": float(precision),
@@ -68,6 +80,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "specificity": float(specificity),
         "balanced_accuracy": float((recall + specificity) / 2),
         "negative_predictive_value": float(negative_predictive_value),
+        "matthews_corrcoef": float(matthews_corrcoef),
         "true_positive": int(true_positive),
         "true_negative": int(true_negative),
         "false_positive": int(false_positive),
