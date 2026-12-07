@@ -175,6 +175,7 @@ The `evaluation.py` module calculates:
 - Recall
 - F1 score
 - Specificity (true negative rate)
+- False positive rate and false negative rate (the complements of specificity and recall)
 - Balanced accuracy (average of recall and specificity)
 - Negative predictive value (how often a predicted 0 is right)
 - Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
