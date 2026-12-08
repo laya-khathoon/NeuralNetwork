@@ -177,6 +177,9 @@ The `evaluation.py` module calculates:
 - Specificity (true negative rate)
 - False positive rate and false negative rate (the complements of specificity and recall)
 - Balanced accuracy (average of recall and specificity)
+- Youden's J (recall + specificity - 1; 0 means no better than chance)
+- False discovery rate (the complement of precision)
+- Prevalence (the share of rows whose true label is 1)
 - Negative predictive value (how often a predicted 0 is right)
 - Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
 - True positives, true negatives, false positives, and false negatives
