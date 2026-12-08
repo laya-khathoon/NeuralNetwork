@@ -65,6 +65,11 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         if false_negative + true_positive > 0 else 0.0
     )
 
+    false_discovery_rate = (
+        false_positive / (false_positive + true_positive)
+        if false_positive + true_positive > 0 else 0.0
+    )
+
     prevalence = (true_positive + false_negative) / y_true.size
 
     f1_score = (
@@ -93,6 +98,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "balanced_accuracy": float((recall + specificity) / 2),
         "false_positive_rate": float(false_positive_rate),
         "false_negative_rate": float(false_negative_rate),
+        "false_discovery_rate": float(false_discovery_rate),
         "prevalence": float(prevalence),
         "negative_predictive_value": float(negative_predictive_value),
         "matthews_corrcoef": float(matthews_corrcoef),
