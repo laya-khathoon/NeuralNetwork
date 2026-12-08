@@ -96,6 +96,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "f1_score": float(f1_score),
         "specificity": float(specificity),
         "balanced_accuracy": float((recall + specificity) / 2),
+        "youden_j": float(recall + specificity - 1),
         "false_positive_rate": float(false_positive_rate),
         "false_negative_rate": float(false_negative_rate),
         "false_discovery_rate": float(false_discovery_rate),
