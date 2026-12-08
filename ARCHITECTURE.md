@@ -12,7 +12,7 @@ piece lives. Everything is plain NumPy; there is no deep-learning framework.
 | `losses.py` | `binary_cross_entropy` | Loss for binary classification. |
 | `model.py` | `NeuralNetwork` | Wires two `DenseLayer`s into input -> hidden (ReLU) -> output (sigmoid). |
 | `predictor.py` | `predict` | Turns probabilities into class labels with a threshold. |
-| `evaluation.py` | `evaluate_classification` | Accuracy, precision, recall, F1, specificity, false positive and false negative rates, balanced accuracy, negative predictive value and the Matthews correlation coefficient. |
+| `evaluation.py` | `evaluate_classification` | Accuracy, precision, recall, F1, specificity, false positive and false negative rates, balanced accuracy, Youden's J, false discovery rate, prevalence, negative predictive value and the Matthews correlation coefficient. |
 
 ## Forward pass
 
