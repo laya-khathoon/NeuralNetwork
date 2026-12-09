@@ -14,6 +14,8 @@ select,input[type=number],input[type=file]{width:100%;background:#191925;color:v
 input[type=range]{width:100%;accent-color:var(--violet)}
 button{width:100%;margin-top:18px;background:var(--violet);color:#100D20;border:0;border-radius:10px;font-weight:800;min-height:44px;font-size:15px;cursor:pointer}
 button:hover{background:#B2A7FF}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.tab:focus-visible{outline-offset:-2px}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin:22px 0 18px;flex-wrap:wrap}
 .tab{padding:12px 16px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
 .tab.on{color:var(--violet);border-color:var(--violet)}
@@ -26,6 +28,8 @@ canvas{width:100%;max-width:900px;display:block}
 .err{color:#ff8a8a;margin-top:10px}.hide{display:none}.muted{color:var(--muted);font-size:13px}
 .ok{color:#7ee0a1}.bad{color:#ff8a8a}
 @media(max-width:800px){body{flex-direction:column}aside{width:100%;border-right:0;border-bottom:1px solid var(--border)}main{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 </style></head><body>
 <aside>
 <h3 style="margin:0">Workspace</h3><div class="muted">Configure · Train · Inspect</div>
@@ -42,15 +46,16 @@ canvas{width:100%;max-width:900px;display:block}
 <label>Learning rate</label><select id="lr"><option>0.0001</option><option>0.0005</option><option>0.001</option><option>0.005</option><option selected>0.01</option><option>0.02</option><option>0.05</option><option>0.1</option></select>
 <label>Test split: <span id="tv">0.2</span></label><input type="range" id="ts" min="0.1" max="0.4" step="0.05" value="0.2">
 <label>Random seed</label><input type="number" id="seed" min="0" max="99999" value="42">
-<button id="go">▶ Train network</button>
-<div id="err" class="err"></div>
+<button id="go" type="button">▶ Train network</button>
+<div id="err" class="err" role="alert" aria-live="assertive"></div>
 <div class="muted" style="margin-top:18px">Runs in your browser. Same network as the NumPy version, for learning.</div>
 </aside>
 <main>
 <div style="color:var(--violet);font-size:12px;letter-spacing:2px">LAYA KHATHOON</div>
 <h1>Neural Network<br>Studio.</h1>
 <div class="sub">Design your architecture. Train from scratch. Understand every layer.</div>
-<div class="tabs"><div class="tab on" data-t="design">Architecture</div><div class="tab" data-t="train">Training</div><div class="tab" data-t="pred">Predictions</div><div class="tab" data-t="data">Dataset</div></div>
+<div class="muted" style="margin-top:6px">Everything runs in this browser tab: no upload, no server.</div>
+<div class="tabs" role="tablist" aria-label="Studio sections"><button class="tab on" type="button" role="tab" aria-selected="true" data-t="design">Architecture</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="train">Training</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="pred">Predictions</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="data">Dataset</button></div>
 <section id="t-design"><div class="panel"><canvas id="diagram" width="900" height="360"></canvas></div><div class="panel" id="summary"></div></section>
 <section id="t-train" class="hide"><div class="cards" id="metrics"></div><div class="panel"><div class="muted">Training loss (binary cross-entropy)</div><canvas id="loss" width="900" height="320"></canvas></div><div class="panel" id="cm"></div></section>
 <section id="t-pred" class="hide"><div class="panel" id="pred"><span class="muted">Train the network first.</span></div></section>

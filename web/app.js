@@ -97,7 +97,7 @@ function show(res,d){
   const rows=d.yte.slice(0,25).map((t,i)=>{const p=res.pte[i],q=p>=.5?1:0;return`<tr><td>${i+1}</td><td>${t}</td><td>${p.toFixed(3)}</td><td>${q}</td><td class="${q==t?"ok":"bad"}">${q==t?"correct":"wrong"}</td></tr>`}).join("");
   $("pred").innerHTML=`<div class="muted">First 25 test rows</div><table><tr><th>#</th><th>Actual</th><th>Probability of class 1</th><th>Predicted</th><th></th></tr>${rows}</table>`;
 }
-function tab(t){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.dataset.t==t));for(const k of["design","train","pred","data"])$("t-"+k).classList.toggle("hide",k!=t)}
+function tab(t){document.querySelectorAll(".tab").forEach(e=>{e.classList.toggle("on",e.dataset.t==t);e.setAttribute("aria-selected",e.dataset.t==t?"true":"false")});for(const k of["design","train","pred","data"])$("t-"+k).classList.toggle("hide",k!=t)}
 document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>tab(e.dataset.t));
 $("ep").oninput=()=>$("ev").textContent=$("ep").value;$("ts").oninput=()=>$("tv").textContent=$("ts").value;
 $("hl").oninput=buildSizes;
