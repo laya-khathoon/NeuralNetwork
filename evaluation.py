@@ -108,3 +108,30 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "false_positive": int(false_positive),
         "false_negative": int(false_negative),
     }
+
+def brier_score(y_true, y_prob):
+    """Mean squared error between predicted probabilities and true labels.
+
+    Lower is better, 0 is perfect and 0.25 is what always answering 0.5 gives
+    on a balanced set. Unlike accuracy it uses the probabilities themselves,
+    so it rewards being confidently right and punishes being confidently wrong.
+    """
+    y_true = np.asarray(y_true).reshape(-1).astype(int)
+    y_prob = np.asarray(y_prob).reshape(-1)
+
+    if y_true.size == 0:
+        raise ValueError("The dataset cannot be empty.")
+
+    if y_true.shape != y_prob.shape:
+        raise ValueError("Labels and predictions must have matching shapes.")
+
+    if not np.all(np.isin(y_true, [0, 1])):
+        raise ValueError("True labels must contain only 0 or 1.")
+
+    if not np.all(np.isfinite(y_prob)):
+        raise ValueError("Predictions must be finite numbers.")
+
+    if not np.all((y_prob >= 0) & (y_prob <= 1)):
+        raise ValueError("Predictions must be probabilities between 0 and 1.")
+
+    return float(np.mean((y_prob - y_true) ** 2))
