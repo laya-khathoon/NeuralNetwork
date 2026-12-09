@@ -103,6 +103,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "prevalence": float(prevalence),
         "negative_predictive_value": float(negative_predictive_value),
         "matthews_corrcoef": float(matthews_corrcoef),
+        "brier_score": brier_score(y_true, y_pred),
         "true_positive": int(true_positive),
         "true_negative": int(true_negative),
         "false_positive": int(false_positive),
