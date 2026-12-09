@@ -182,6 +182,8 @@ The `evaluation.py` module calculates:
 - Prevalence (the share of rows whose true label is 1)
 - Negative predictive value (how often a predicted 0 is right)
 - Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
+- Brier score (`brier_score`; mean squared error of the probabilities, 0 is
+  perfect and 0.25 is what always answering 0.5 gives on a balanced set)
 - True positives, true negatives, false positives, and false negatives
 
 The meaning of the positive class depends on how the dataset encodes its target labels.
