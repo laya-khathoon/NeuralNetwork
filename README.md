@@ -55,6 +55,13 @@ streamlit run app.py
 - Streamlit
 - pytest
 
+### Pinned versions
+
+`requirements.txt` pins the exact versions the recorded runs used (NumPy 2.3.5,
+Matplotlib 3.10.9, scikit-learn 1.7.2, pandas 2.3.3, Streamlit 1.65.0,
+pytest 9.2.0). Install from that file rather than a global Python so the
+screenshots and the numbers above match what you see.
+
 ## Project Structure
 
 ```text
@@ -192,29 +199,21 @@ The meaning of the positive class depends on how the dataset encodes its target 
 
 ## Testing
 
-Run individual test scripts:
+The suite is 108 tests across 53 files. Run all of it:
 
 ```powershell
-python test_activations.py
-python test_layers.py
-python test_losses.py
-python test_training.py
-python test_evaluation.py
-python test_visualization.py
-python test_training_history.py
+python -m pytest -q
 ```
 
-Test the prediction module with pytest:
+Run one file while you work on it:
 
 ```powershell
 python -m pytest test_predictor.py -v
 ```
 
-Run every test file at once with pytest:
-
-```powershell
-python -m pytest -q
-```
+Every test file also runs on its own, for example `python test_layers.py`. The
+tests need no dataset and no network: they build small arrays and check shapes,
+gradients, loss values and metric edge cases.
 
 ## Example OR Dataset
 
