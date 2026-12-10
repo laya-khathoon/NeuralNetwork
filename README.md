@@ -2,7 +2,9 @@
 
 A feedforward neural network implemented from scratch using Python and NumPy, without TensorFlow or PyTorch. This educational project demonstrates neural network fundamentals and binary classification on both a logical dataset and a real-world dataset.
 
-**Live demo:** [Neural Network Studio](https://neuralnetwork-l4tpqwmfgvw2sgamrfhmu9.streamlit.app/) - an interactive Streamlit app for configuring, training and inspecting the network in the browser.
+**Live demo:** [Neural Network Studio](https://neural-network-studio.vercel.app/) - the static web build in `web/`, hosted on Vercel.
+
+**Streamlit version:** [neuralnetwork-l4tpqwmfgvw2sgamrfhmu9.streamlit.app](https://neuralnetwork-l4tpqwmfgvw2sgamrfhmu9.streamlit.app/) - the same playground as a Python app.
 
 ## Neural Network Studio (web app)
 
