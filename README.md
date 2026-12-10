@@ -215,6 +215,20 @@ Every test file also runs on its own, for example `python test_layers.py`. The
 tests need no dataset and no network: they build small arrays and check shapes,
 gradients, loss values and metric edge cases.
 
+## Troubleshooting
+
+- **`Activate.ps1 cannot be loaded` in PowerShell.** Run
+  `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that window,
+  then activate the virtual environment again.
+- **`ModuleNotFoundError: No module named 'numpy'`.** The virtual environment is
+  not active. Activate it first, then install from `requirements.txt`.
+- **`python` opens the Microsoft Store.** Use `py` instead, for example
+  `py -m pytest -q`.
+- **Port 8501 already in use.** Another Streamlit app is running; close it, or
+  start this one with `streamlit run app.py --server.port 8502`.
+- **Training looks flat.** The OR and XOR datasets are tiny. Give the network more
+  epochs, or lower the learning rate, before assuming the code is wrong.
+
 ## Example OR Dataset
 
 | Input | Expected output |
