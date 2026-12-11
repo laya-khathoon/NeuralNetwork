@@ -1,7 +1,18 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
+from typing import Protocol
 
 
-def predict(network, X, threshold=0.5):
+class Forwardable(Protocol):
+    """Anything with a forward pass that returns one probability per row."""
+
+    def forward(self, X: NDArray[np.float64]) -> NDArray[np.float64]:
+        ...
+
+
+def predict(network: Forwardable, X: ArrayLike, threshold: float = 0.5
+            ) -> tuple[NDArray[np.float64], NDArray[np.int_]]:
     """
     Predict probabilities and binary classes using a trained network.
     """
