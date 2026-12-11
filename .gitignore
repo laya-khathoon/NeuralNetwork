@@ -11,3 +11,9 @@ real_dataset_training_loss.png
 
 # Local app backups
 app_backup*.py
+
+# Coverage and build artefacts
+.coverage
+htmlcov/
+*.egg-info/
+.DS_Store
