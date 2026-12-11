@@ -1,66 +1,260 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Neural Network Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0B10;--panel:#13131C;--border:#282838;--violet:#9B8AFB;--muted:#9999B1;--text:#F4F3FA}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;min-height:100vh}
-aside{width:300px;background:#101018;border-right:1px solid var(--border);padding:20px;flex-shrink:0}
-main{flex:1;padding:28px 32px;min-width:0}
-h1{font-size:clamp(28px,3vw,38px);line-height:1.08;letter-spacing:-1.5px;margin:6px 0}
-.sub{color:var(--muted);font-size:14px;line-height:1.7}
-h4{margin:22px 0 8px;font-size:13px;letter-spacing:1px;color:var(--violet)}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-select,input[type=number],input[type=file]{width:100%;background:#191925;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px}
-input[type=range]{width:100%;accent-color:var(--violet)}
-button{width:100%;margin-top:18px;background:var(--violet);color:#100D20;border:0;border-radius:10px;font-weight:800;min-height:44px;font-size:15px;cursor:pointer}
-button:hover{background:#B2A7FF}button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
-.tab:focus-visible{outline-offset:-2px}
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin:22px 0 18px;flex-wrap:wrap}
-.tab{padding:12px 16px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
-.tab.on{color:var(--violet);border-color:var(--violet)}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;overflow-x:auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:14px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
-.card .l{color:var(--muted);font-size:12px;margin-bottom:8px}.card .v{font-size:25px;font-weight:800;letter-spacing:-1px;color:var(--violet)}
-table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid var(--border);padding:6px 10px;text-align:left}th{color:var(--muted);font-weight:600}
-canvas{width:100%;max-width:900px;display:block}
-.err{color:#ff8a8a;margin-top:10px}.hide{display:none}.muted{color:var(--muted);font-size:13px}
-.ok{color:#7ee0a1}.bad{color:#ff8a8a}
-@media(max-width:800px){body{flex-direction:column}aside{width:100%;border-right:0;border-bottom:1px solid var(--border)}main{padding:20px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:root{
+  --bg:#08080c;--surface:#0e0e15;--surface-2:#13131c;--surface-3:#191924;
+  --line:#232332;--line-soft:#1b1b27;
+  --violet:#a99bff;--violet-dim:#8f7ef7;--violet-soft:rgba(169,155,255,.12);
+  --text:#f2f1f7;--muted:#8e8ea6;--faint:#6b6b82;
+  --ok:#63d69b;--bad:#ff8a8a;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  display:grid;grid-template-columns:326px minmax(0,1fr);
+  min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 420px at 78% -12%,rgba(169,155,255,.07),transparent 70%),
+    radial-gradient(700px 380px at 10% 108%,rgba(169,155,255,.04),transparent 70%);
+}
+a{color:var(--violet)}
+/* ---------- rail ---------- */
+.rail-toggle,.rail-cb{display:none}
+aside{
+  position:relative;z-index:2;background:linear-gradient(180deg,#0c0c13,#0a0a10);
+  border-right:1px solid var(--line);padding:22px 20px 32px;
+  display:flex;flex-direction:column;gap:4px;
+  height:100vh;overflow-y:auto;position:sticky;top:0;
+}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.brand .mark{
+  width:34px;height:34px;border-radius:9px;flex:none;
+  background:linear-gradient(160deg,#2a2348,#1a1729);border:1px solid #332c56;
+  display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;
+  font-size:12px;letter-spacing:.5px;color:var(--violet);font-weight:500;
+}
+.brand .name{font-weight:600;letter-spacing:-.2px;line-height:1.15}
+.brand .sub{font-size:11.5px;color:var(--faint);letter-spacing:.3px}
+.sec{
+  display:flex;align-items:baseline;gap:8px;margin:20px 0 10px;
+  padding-top:16px;border-top:1px solid var(--line-soft);
+}
+.brand + .sec{border-top:0;padding-top:0;margin-top:2px}
+.sec .num{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--violet);opacity:.85}
+.sec .t{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:600}
+label.f{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px;font-weight:500}
+select,input[type=number],input[type=file]{
+  width:100%;height:38px;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:9px;padding:0 11px;
+  font:inherit;font-size:13.5px;transition:border-color .15s,background .15s;
+}
+select{
+  appearance:none;-webkit-appearance:none;padding-right:30px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8ea6' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+select:hover,input[type=number]:hover{border-color:#313147}
+select:focus,input[type=number]:focus,input[type=file]:focus{
+  outline:none;border-color:var(--violet-dim);box-shadow:0 0 0 3px var(--violet-soft);
+}
+input[type=file]{padding:7px 10px;font-size:12.5px;color:var(--muted)}
+input[type=file]::file-selector-button{
+  font:inherit;font-size:12px;margin-right:10px;padding:4px 10px;border-radius:6px;
+  border:1px solid var(--line);background:var(--surface-3);color:var(--text);cursor:pointer;
+}
+input[type=range]{
+  width:100%;height:22px;background:transparent;appearance:none;-webkit-appearance:none;margin:2px 0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:#2a2a3b;border-radius:99px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:14px;border-radius:50%;margin-top:-5.5px;
+  background:var(--violet);border:2px solid #0c0c13;box-shadow:0 0 0 1px var(--violet-dim);
+}
+input[type=range]::-moz-range-track{height:3px;background:#2a2a3b;border-radius:99px}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:2px solid #0c0c13;border-radius:50%;background:var(--violet)}
+.val{float:right;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--text)}
+.btn-train{
+  width:100%;margin-top:20px;min-height:42px;border:0;border-radius:10px;cursor:pointer;
+  background:var(--violet);color:#0d0a1a;font:inherit;font-weight:600;font-size:14px;
+  letter-spacing:.1px;transition:transform .12s ease,background .15s;
+}
+.btn-train:hover:not(:disabled){background:#b9adff}
+.btn-train:active:not(:disabled){transform:translateY(1px)}
+.btn-train:disabled{opacity:.55;cursor:progress}
+.note{font-size:11.5px;color:var(--faint);line-height:1.6;margin-top:14px}
+.err{color:var(--bad);font-size:12.5px;margin-top:10px;line-height:1.5}
+/* ---------- main ---------- */
+main{position:relative;z-index:1;padding:34px 40px 72px;max-width:1180px;min-width:0}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid var(--line-soft);
+}
+.topbar .who{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--violet)}
+.topbar .who span{color:var(--faint);letter-spacing:1.2px;text-transform:none;margin-left:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);
+  border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;white-space:nowrap;
+}
+.chip i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:block}
+h1{
+  font-size:clamp(30px,3.4vw,44px);line-height:1.05;letter-spacing:-1.6px;
+  margin:0 0 14px;font-weight:600;
+}
+h1 em{font-style:normal;color:var(--violet)}
+.lede{color:var(--muted);font-size:15px;max-width:56ch;margin:0}
+.lede b{color:#c9c8d8;font-weight:500}
+.hero{margin-bottom:30px}
+/* tabs */
+.tabs{
+  display:inline-flex;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--line);
+  border-radius:11px;margin:0 0 22px;flex-wrap:wrap;max-width:100%;
+}
+.tab{
+  appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;
+  transition:color .15s,background .15s;width:auto;
+}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--text);background:var(--surface-3);box-shadow:inset 0 0 0 1px #2b2b3c}
+/* panels */
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;overflow-x:auto;
+}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 16px}
+.panel-h h2{font-size:13px;font-weight:600;letter-spacing:.2px;margin:0;color:#dcdbe8}
+.panel-h .cap{font-size:11.5px;color:var(--faint)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+}
+.card .l{color:var(--faint);font-size:11px;letter-spacing:.7px;text-transform:uppercase;margin-bottom:9px}
+.card .v{
+  font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500;letter-spacing:-.5px;
+  color:var(--text);font-variant-numeric:tabular-nums;
+}
+table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line-soft);padding:8px 12px;text-align:left;white-space:nowrap}
+tr:last-child td,tr:last-child th{border-bottom:0}
+th{color:var(--faint);font-weight:500;font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+canvas{width:100%;min-width:460px;display:block}
+.muted{color:var(--muted);font-size:12.5px}
+.hide{display:none!important}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.tab:focus-visible{outline-offset:-1px}
+footer.page{
+  margin-top:34px;padding-top:18px;border-top:1px solid var(--line-soft);
+  font-size:11.5px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;
+}
+@media(max-width:900px){
+  body{grid-template-columns:1fr}
+  .rail-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:0;z-index:5;cursor:pointer;
+    background:#0b0b12;border-bottom:1px solid var(--line);
+    padding:13px 20px;font-size:13px;font-weight:600;color:var(--text);
+  }
+  .rail-toggle .hint{font-weight:500;font-size:11.5px;color:var(--violet);border:1px solid #2c2748;background:#161329;padding:4px 10px;border-radius:99px}
+  .rt-brand{display:flex;align-items:center;gap:9px}
+  .rt-brand .mark{width:24px;height:24px;border-radius:7px;font-size:9px}
+  .rail-toggle .c{display:none}
+  .rail-cb:checked ~ .rail-toggle .o{display:none}
+  .rail-cb:checked ~ .rail-toggle .c{display:inline}
+  aside{display:none;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line)}
+  .rail-cb:checked ~ aside{display:flex}
+  main{padding:22px 20px 56px}
+  .topbar{flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:16px;margin-bottom:20px}
+  .tabs{width:100%}
+  .tab{flex:1;text-align:center;padding:8px 6px;font-size:12.5px}
+  .panel{padding:16px;border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
+<input type="checkbox" id="railCb" class="rail-cb">
+<label class="rail-toggle" for="railCb"><span class="rt-brand"><span class="mark">NN</span>Neural Network Studio</span><span class="hint"><span class="o">Configure</span><span class="c">Close</span></span></label>
 <aside>
-<h3 style="margin:0">Workspace</h3><div class="muted">Configure · Train · Inspect</div>
-<h4>01 — DATASET</h4>
-<label>Source</label><select id="src"><option value="b">Built-in dataset</option><option value="u">Upload CSV</option></select>
-<div id="bsel"><label>Choose dataset</label><select id="ds"><option>XOR Logic</option><option>OR Logic</option><option>Breast Cancer (demo)</option></select></div>
-<div id="usel" class="hide"><label>CSV (numeric features, binary target, max 5 MB)</label><input type="file" id="file" accept=".csv"></div>
-<label>Target column</label><select id="target"></select>
-<h4>02 — ARCHITECTURE</h4>
-<label>Hidden layers</label><input type="number" id="hl" min="1" max="5" value="2">
-<div id="sizes"></div><div class="muted" style="margin-top:6px">Hidden layers use ReLU. Output uses sigmoid.</div>
-<h4>03 — TRAINING</h4>
-<label>Epochs: <span id="ev">300</span></label><input type="range" id="ep" min="10" max="2000" step="10" value="300">
-<label>Learning rate</label><select id="lr"><option>0.0001</option><option>0.0005</option><option>0.001</option><option>0.005</option><option selected>0.01</option><option>0.02</option><option>0.05</option><option>0.1</option></select>
-<label>Test split: <span id="tv">0.2</span></label><input type="range" id="ts" min="0.1" max="0.4" step="0.05" value="0.2">
-<label>Random seed</label><input type="number" id="seed" min="0" max="99999" value="42">
-<button id="go" type="button">▶ Train network</button>
+<div class="brand">
+  <div class="mark">NN</div>
+  <div>
+    <div class="name">Neural Network Studio</div>
+    <div class="sub">Configure · Train · Inspect</div>
+  </div>
+</div>
+
+<div class="sec"><span class="num">01</span><span class="t">Dataset</span></div>
+<label class="f" for="src">Source</label><select id="src"><option value="b">Built-in dataset</option><option value="u">Upload CSV</option></select>
+<div id="bsel"><label class="f" for="ds">Choose dataset</label><select id="ds"><option>XOR Logic</option><option>OR Logic</option><option>Breast Cancer (demo)</option></select></div>
+<div id="usel" class="hide"><label class="f" for="file">CSV file</label><input type="file" id="file" accept=".csv"><div class="note" style="margin-top:8px">Numeric features, binary target, max 5 MB.</div></div>
+<label class="f" for="target">Target column</label><select id="target"></select>
+
+<div class="sec"><span class="num">02</span><span class="t">Architecture</span></div>
+<label class="f" for="hl">Hidden layers</label><input type="number" id="hl" min="1" max="5" value="2">
+<div id="sizes"></div><div class="note">Hidden layers use ReLU. Output uses sigmoid.</div>
+
+<div class="sec"><span class="num">03</span><span class="t">Training</span></div>
+<label class="f" for="ep">Epochs <span class="val" id="ev">300</span></label><input type="range" id="ep" min="10" max="2000" step="10" value="300">
+<label class="f" for="lr">Learning rate</label><select id="lr"><option>0.0001</option><option>0.0005</option><option>0.001</option><option>0.005</option><option selected>0.01</option><option>0.02</option><option>0.05</option><option>0.1</option></select>
+<label class="f" for="ts">Test split <span class="val" id="tv">0.2</span></label><input type="range" id="ts" min="0.1" max="0.4" step="0.05" value="0.2">
+<label class="f" for="seed">Random seed</label><input type="number" id="seed" min="0" max="99999" value="42">
+<button id="go" class="btn-train" type="button">Train network</button>
 <div id="err" class="err" role="alert" aria-live="assertive"></div>
-<div class="muted" style="margin-top:18px">Runs in your browser. Same network as the NumPy version, for learning.</div>
+<div class="note">Runs in your browser. Same network as the NumPy version, for learning.</div>
 </aside>
+
 <main>
-<div style="color:var(--violet);font-size:12px;letter-spacing:2px">LAYA KHATHOON</div>
-<h1>Neural Network<br>Studio.</h1>
-<div class="sub">Design your architecture. Train from scratch. Understand every layer.</div>
-<div class="muted" style="margin-top:6px">Everything runs in this browser tab: no upload, no server.</div>
-<div class="tabs" role="tablist" aria-label="Studio sections"><button class="tab on" type="button" role="tab" aria-selected="true" data-t="design">Architecture</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="train">Training</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="pred">Predictions</button><button class="tab" type="button" role="tab" aria-selected="false" data-t="data">Dataset</button></div>
-<section id="t-design"><div class="panel"><canvas id="diagram" width="900" height="360"></canvas></div><div class="panel" id="summary"></div></section>
-<section id="t-train" class="hide"><div class="cards" id="metrics"></div><div class="panel"><div class="muted">Training loss (binary cross-entropy)</div><canvas id="loss" width="900" height="320"></canvas></div><div class="panel" id="cm"></div></section>
+<div class="topbar">
+  <div class="who">Laya Khathoon<span>Machine learning</span></div>
+  <div class="chip"><i></i>Runs locally in this tab</div>
+</div>
+
+<div class="hero">
+  <h1>Neural Network<br>Studio<em>.</em></h1>
+  <p class="lede">Design your architecture. Train from scratch. <b>Understand every layer.</b></p>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Studio sections">
+  <button class="tab on" type="button" role="tab" aria-selected="true" data-t="design">Architecture</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-t="train">Training</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-t="pred">Predictions</button>
+  <button class="tab" type="button" role="tab" aria-selected="false" data-t="data">Dataset</button>
+</div>
+
+<section id="t-design">
+  <div class="panel">
+    <div class="panel-h"><h2>Network graph</h2><span class="cap">Updates as you change the architecture</span></div>
+    <canvas id="diagram" width="900" height="360"></canvas>
+  </div>
+  <div class="panel" id="summary"></div>
+</section>
+
+<section id="t-train" class="hide">
+  <div class="cards" id="metrics"></div>
+  <div class="panel">
+    <div class="panel-h"><h2>Training loss</h2><span class="cap">Binary cross-entropy per epoch</span></div>
+    <canvas id="loss" width="900" height="320"></canvas>
+  </div>
+  <div class="panel" id="cm"></div>
+</section>
+
 <section id="t-pred" class="hide"><div class="panel" id="pred"><span class="muted">Train the network first.</span></div></section>
 <section id="t-data" class="hide"><div class="panel" id="datav"></div></section>
+
+<footer class="page"><span>Neural Network Studio · NumPy network, reimplemented for the browser</span><span>No upload · No server</span></footer>
 </main>
+
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body></html>

@@ -20,9 +20,9 @@ function parseCSV(text){
 function setFrame(f){frame=f;const t=$("target");t.innerHTML=f?f.cols.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join(""):"";if(f)t.value=f.cols.length-1;renderData();drawDiagram()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function renderData(){
-  if(!frame){$("datav").innerHTML='<span class="muted">Upload a CSV.</span>';return}
+  if(!frame){$("datav").innerHTML='<div class="panel-h"><h2>Dataset</h2></div><span class="muted">Upload a CSV to see its rows here.</span>';return}
   const h="<div class='muted'>"+frame.rows.length+" rows · "+frame.cols.length+" columns (first 10 shown)</div><table><tr>"+frame.cols.map(c=>"<th>"+esc(c)+"</th>").join("")+"</tr>"+frame.rows.slice(0,10).map(r=>"<tr>"+r.map(v=>"<td>"+esc(v??"")+"</td>").join("")+"</tr>").join("")+"</table>";
-  $("datav").innerHTML=h;
+  $("datav").innerHTML=`<div class="panel-h"><h2>Dataset</h2><span class="cap">First rows</span></div>`+h;
 }
 function sizes(){const n=+$("hl").value;const a=[];for(let i=0;i<n;i++){const e=$("hs"+i);a.push(e?Math.max(1,Math.min(128,+e.value||1)):(i?8:16))}return a}
 function buildSizes(){const n=Math.max(1,Math.min(5,+$("hl").value||1));$("hl").value=n;const old=sizes();let h="";for(let i=0;i<n;i++)h+=`<label>Layer ${i+1} neurons</label><input type="number" id="hs${i}" min="1" max="128" value="${old[i]??(i?8:16)}">`;$("sizes").innerHTML=h;for(let i=0;i<n;i++)$("hs"+i).oninput=drawDiagram;drawDiagram()}
@@ -37,7 +37,7 @@ function drawDiagram(){
     x.fillStyle="#9999B1";x.font="12px sans-serif";x.textAlign="center";
     x.fillText((i==0?"Input":i==cols-1?"Output":"Hidden "+i)+" ("+L[i]+(L[i]>10?", 10 shown":"")+")",pos[i][0][0],18)});
   let tot=0,rows="";for(let i=0;i<L.length-1;i++){const p=L[i]*L[i+1]+L[i+1];tot+=p;rows+=`<tr><td>${i<L.length-2?"Hidden "+(i+1):"Output"}</td><td>${L[i]} → ${L[i+1]}</td><td>${p}</td></tr>`}
-  $("summary").innerHTML=`<table><tr><th>Layer</th><th>Shape</th><th>Parameters</th></tr>${rows}<tr><td><b>Total trainable parameters</b></td><td></td><td><b>${tot}</b></td></tr></table>`;
+  $("summary").innerHTML=`<div class="panel-h"><h2>Parameters</h2><span class="cap">Trainable weights per layer</span></div><table><tr><th>Layer</th><th>Shape</th><th>Parameters</th></tr>${rows}<tr><td><b>Total trainable parameters</b></td><td></td><td><b>${tot}</b></td></tr></table>`;
 }
 function prepare(f,ti,tf,seed){
   const n=f.rows.length;if(n<5)throw new Error("At least five rows are recommended for a train/test split.");
@@ -93,9 +93,9 @@ function show(res,d){
   const m=res.m,f=v=>(v*100).toFixed(1)+"%";
   $("metrics").innerHTML=[["Test accuracy",f(m.acc)],["Precision",f(m.pr)],["Recall",f(m.rc)],["F1 score",f(m.f1)],["Final train loss",res.hist[res.hist.length-1].toFixed(4)]].map(([l,v])=>`<div class="card"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
   drawLoss(res.hist);
-  $("cm").innerHTML=`<div class="muted">Confusion matrix (test set, ${d.yte.length} rows). Class 0 = "${esc(d.classes[0])}", class 1 = "${esc(d.classes[1])}".</div><table style="max-width:420px"><tr><th></th><th>Pred 0</th><th>Pred 1</th></tr><tr><th>Actual 0</th><td>${m.tn}</td><td>${m.fp}</td></tr><tr><th>Actual 1</th><td>${m.fn}</td><td>${m.tp}</td></tr></table>`;
+  $("cm").innerHTML=`<div class="panel-h"><h2>Confusion matrix</h2><span class="cap">Held-out test rows</span></div><div class="muted">Confusion matrix (test set, ${d.yte.length} rows). Class 0 = "${esc(d.classes[0])}", class 1 = "${esc(d.classes[1])}".</div><table style="max-width:420px"><tr><th></th><th>Pred 0</th><th>Pred 1</th></tr><tr><th>Actual 0</th><td>${m.tn}</td><td>${m.fp}</td></tr><tr><th>Actual 1</th><td>${m.fn}</td><td>${m.tp}</td></tr></table>`;
   const rows=d.yte.slice(0,25).map((t,i)=>{const p=res.pte[i],q=p>=.5?1:0;return`<tr><td>${i+1}</td><td>${t}</td><td>${p.toFixed(3)}</td><td>${q}</td><td class="${q==t?"ok":"bad"}">${q==t?"correct":"wrong"}</td></tr>`}).join("");
-  $("pred").innerHTML=`<div class="muted">First 25 test rows</div><table><tr><th>#</th><th>Actual</th><th>Probability of class 1</th><th>Predicted</th><th></th></tr>${rows}</table>`;
+  $("pred").innerHTML=`<div class="panel-h"><h2>Predictions</h2><span class="cap">First 25 test rows</span></div><table><tr><th>#</th><th>Actual</th><th>Probability of class 1</th><th>Predicted</th><th></th></tr>${rows}</table>`;
 }
 function tab(t){document.querySelectorAll(".tab").forEach(e=>{e.classList.toggle("on",e.dataset.t==t);e.setAttribute("aria-selected",e.dataset.t==t?"true":"false")});for(const k of["design","train","pred","data"])$("t-"+k).classList.toggle("hide",k!=t)}
 document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>tab(e.dataset.t));
@@ -111,6 +111,6 @@ $("go").onclick=()=>{
     const seed=+$("seed").value||0,d=prepare(frame,+$("target").value,+$("ts").value,seed);
     const net=train(d,sizes(),+$("ep").value,+$("lr").value,seed);
     const pte=net.predict(d.Xte);result={hist:net.hist,pte,m:metrics(d.yte,pte)};show(result,d);tab("train");
-  }catch(e){$("err").textContent=e.message}b.disabled=false;b.textContent="▶ Train network"},30);
+  }catch(e){$("err").textContent=e.message}b.disabled=false;b.textContent="Train network"},30);
 };
 buildSizes();setFrame(builtin("XOR Logic"));
