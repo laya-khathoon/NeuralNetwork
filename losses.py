@@ -1,7 +1,9 @@
+from __future__ import annotations
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 
-def binary_cross_entropy(y_true, y_pred):
+def binary_cross_entropy(y_true: ArrayLike, y_pred: ArrayLike) -> float:
     """Calculate binary cross-entropy loss."""
 
     y_true = np.asarray(y_true, dtype=float)
