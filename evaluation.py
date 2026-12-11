@@ -1,8 +1,11 @@
+from __future__ import annotations
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 
-def evaluate_classification(y_true, y_pred, threshold=0.5):
+def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
+                            threshold: float = 0.5) -> dict[str, float]:
     """Calculate binary classification evaluation metrics."""
 
     y_true = np.asarray(y_true).reshape(-1).astype(int)
@@ -110,7 +113,7 @@ def evaluate_classification(y_true, y_pred, threshold=0.5):
         "false_negative": int(false_negative),
     }
 
-def brier_score(y_true, y_prob):
+def brier_score(y_true: ArrayLike, y_prob: ArrayLike) -> float:
     """Mean squared error between predicted probabilities and true labels.
 
     Lower is better, 0 is perfect and 0.25 is what always answering 0.5 gives
