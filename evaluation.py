@@ -6,7 +6,14 @@ from numpy.typing import ArrayLike, NDArray
 
 def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
                             threshold: float = 0.5) -> dict[str, float]:
-    """Calculate binary classification evaluation metrics."""
+    """Calculate binary classification evaluation metrics.
+
+    Returns accuracy, precision, recall, F1, specificity, balanced accuracy,
+    Youden's J, the error rates, prevalence, negative predictive value, the
+    Matthews correlation coefficient and the Brier score. When the labels hold
+    both a 0 and a 1 it also returns the ROC AUC and the expected calibration
+    error, which are undefined for a single-class set.
+    """
 
     y_true = np.asarray(y_true).reshape(-1).astype(int)
     y_pred = np.asarray(y_pred).reshape(-1)
@@ -92,7 +99,7 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         if mcc_denominator > 0 else 0.0
     )
 
-    return {
+    metrics = {
         "accuracy": float(accuracy),
         "precision": float(precision),
         "recall": float(recall),
@@ -112,6 +119,14 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         "false_positive": int(false_positive),
         "false_negative": int(false_negative),
     }
+
+    # The two ranking metrics need a positive and a negative label to be
+    # defined, so a single-class set reports only the threshold metrics.
+    if 0 < int(np.sum(y_true)) < y_true.size:
+        metrics["roc_auc"] = roc_auc_score(y_true, y_pred)
+        metrics["expected_calibration_error"] = expected_calibration_error(y_true, y_pred)
+
+    return metrics
 
 def brier_score(y_true: ArrayLike, y_prob: ArrayLike) -> float:
     """Mean squared error between predicted probabilities and true labels.
