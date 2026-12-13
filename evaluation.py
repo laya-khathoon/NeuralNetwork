@@ -139,3 +139,57 @@ def brier_score(y_true: ArrayLike, y_prob: ArrayLike) -> float:
         raise ValueError("Predictions must be probabilities between 0 and 1.")
 
     return float(np.mean((y_prob - y_true) ** 2))
+
+
+def roc_auc_score(y_true: ArrayLike, y_score: ArrayLike) -> float:
+    """Area under the ROC curve, from the ranks of the predicted probabilities.
+
+    1.0 means every positive is ranked above every negative, 0.0 means the
+    ranking is exactly reversed, and 0.5 is a coin flip. Tied scores share
+    their average rank, so a model that gives every sample the same score
+    lands on 0.5 instead of an arbitrary answer. Unlike accuracy it does not
+    depend on the threshold, so it still says something useful on an
+    imbalanced set.
+    """
+    y_true = np.asarray(y_true).reshape(-1).astype(int)
+    y_score = np.asarray(y_score).reshape(-1)
+
+    if y_true.size == 0:
+        raise ValueError("The dataset cannot be empty.")
+
+    if y_true.shape != y_score.shape:
+        raise ValueError("Labels and predictions must have matching shapes.")
+
+    if not np.all(np.isin(y_true, [0, 1])):
+        raise ValueError("True labels must contain only 0 or 1.")
+
+    if not np.all(np.isfinite(y_score)):
+        raise ValueError("Predictions must be finite numbers.")
+
+    if not np.all((y_score >= 0) & (y_score <= 1)):
+        raise ValueError("Predictions must be probabilities between 0 and 1.")
+
+    positive_count = int(np.sum(y_true))
+    negative_count = int(y_true.size - positive_count)
+
+    if positive_count == 0 or negative_count == 0:
+        raise ValueError("AUC needs at least one positive and one negative label.")
+
+    order = np.argsort(y_score, kind="mergesort")
+    sorted_scores = y_score[order]
+    ranks = np.empty(y_score.size, dtype=float)
+
+    start = 0
+    while start < sorted_scores.size:
+        end = start
+        while end + 1 < sorted_scores.size and sorted_scores[end + 1] == sorted_scores[start]:
+            end += 1
+        average_rank = (start + end) / 2.0 + 1.0
+        ranks[order[start:end + 1]] = average_rank
+        start = end + 1
+
+    positive_rank_sum = float(np.sum(ranks[y_true == 1]))
+    return float(
+        (positive_rank_sum - positive_count * (positive_count + 1) / 2.0)
+        / (positive_count * negative_count)
+    )
