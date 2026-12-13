@@ -193,13 +193,20 @@ The `evaluation.py` module calculates:
 - Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
 - Brier score (`brier_score`; mean squared error of the probabilities, 0 is
   perfect and 0.25 is what always answering 0.5 gives on a balanced set)
+- ROC AUC (`roc_auc_score`; 1 is a perfect ranking, 0.5 is a coin flip, and
+  tied scores share their average rank, so it works on imbalanced data)
+- Expected calibration error (`expected_calibration_error`; the weighted gap
+  between stated confidence and observed accuracy, 0 is perfectly calibrated)
 - True positives, true negatives, false positives, and false negatives
+
+The ROC AUC and the calibration error need a positive and a negative label to
+be defined, so a single-class set reports the threshold metrics only.
 
 The meaning of the positive class depends on how the dataset encodes its target labels.
 
 ## Testing
 
-The suite is 108 tests across 53 files. Run all of it:
+The suite is 140 tests across 56 files. Run all of it:
 
 ```powershell
 python -m pytest -q
