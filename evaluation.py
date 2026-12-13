@@ -141,6 +141,29 @@ def brier_score(y_true: ArrayLike, y_prob: ArrayLike) -> float:
     return float(np.mean((y_prob - y_true) ** 2))
 
 
+def _validate_probabilities(y_true: ArrayLike, y_prob: ArrayLike):
+    """Return the labels and probabilities as flat arrays, or raise ValueError."""
+    y_true = np.asarray(y_true).reshape(-1).astype(int)
+    y_prob = np.asarray(y_prob).reshape(-1)
+
+    if y_true.size == 0:
+        raise ValueError("The dataset cannot be empty.")
+
+    if y_true.shape != y_prob.shape:
+        raise ValueError("Labels and predictions must have matching shapes.")
+
+    if not np.all(np.isin(y_true, [0, 1])):
+        raise ValueError("True labels must contain only 0 or 1.")
+
+    if not np.all(np.isfinite(y_prob)):
+        raise ValueError("Predictions must be finite numbers.")
+
+    if not np.all((y_prob >= 0) & (y_prob <= 1)):
+        raise ValueError("Predictions must be probabilities between 0 and 1.")
+
+    return y_true, y_prob
+
+
 def roc_auc_score(y_true: ArrayLike, y_score: ArrayLike) -> float:
     """Area under the ROC curve, from the ranks of the predicted probabilities.
 
@@ -151,23 +174,7 @@ def roc_auc_score(y_true: ArrayLike, y_score: ArrayLike) -> float:
     depend on the threshold, so it still says something useful on an
     imbalanced set.
     """
-    y_true = np.asarray(y_true).reshape(-1).astype(int)
-    y_score = np.asarray(y_score).reshape(-1)
-
-    if y_true.size == 0:
-        raise ValueError("The dataset cannot be empty.")
-
-    if y_true.shape != y_score.shape:
-        raise ValueError("Labels and predictions must have matching shapes.")
-
-    if not np.all(np.isin(y_true, [0, 1])):
-        raise ValueError("True labels must contain only 0 or 1.")
-
-    if not np.all(np.isfinite(y_score)):
-        raise ValueError("Predictions must be finite numbers.")
-
-    if not np.all((y_score >= 0) & (y_score <= 1)):
-        raise ValueError("Predictions must be probabilities between 0 and 1.")
+    y_true, y_score = _validate_probabilities(y_true, y_score)
 
     positive_count = int(np.sum(y_true))
     negative_count = int(y_true.size - positive_count)
@@ -193,3 +200,35 @@ def roc_auc_score(y_true: ArrayLike, y_score: ArrayLike) -> float:
         (positive_rank_sum - positive_count * (positive_count + 1) / 2.0)
         / (positive_count * negative_count)
     )
+
+
+def expected_calibration_error(y_true: ArrayLike, y_prob: ArrayLike,
+                               bins: int = 10) -> float:
+    """Weighted average gap between confidence and accuracy, over `bins` bins.
+
+    Each sample falls into one probability bin; inside a bin the mean
+    confidence is compared with the observed share of positives, and the gaps
+    are weighted by how many samples the bin holds. 0.0 is perfectly
+    calibrated. A model that says 0.9 and is right 60% of the time scores
+    about 0.3 here, which the Brier score alone does not name.
+    """
+    if not isinstance(bins, int) or isinstance(bins, bool):
+        raise ValueError("The number of bins must be a whole number.")
+
+    if not 1 <= bins <= 100:
+        raise ValueError("The number of bins must be between 1 and 100.")
+
+    y_true, y_prob = _validate_probabilities(y_true, y_prob)
+
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    bin_index = np.clip(np.digitize(y_prob, edges[1:-1]), 0, bins - 1)
+
+    error = 0.0
+    for index in range(bins):
+        mask = bin_index == index
+        if not np.any(mask):
+            continue
+        gap = abs(float(np.mean(y_prob[mask])) - float(np.mean(y_true[mask])))
+        error += float(np.sum(mask)) / y_true.size * gap
+
+    return float(error)
