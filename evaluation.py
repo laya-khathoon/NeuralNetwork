@@ -295,3 +295,28 @@ def matthews_corrcoef(y_true: ArrayLike, y_pred: ArrayLike) -> float:
 
     return _mcc_from_counts(true_positive, true_negative,
                             false_positive, false_negative)
+
+
+def cohens_kappa(y_true: ArrayLike, y_pred: ArrayLike) -> float:
+    """Agreement between true and predicted labels, corrected for chance.
+
+    1.0 is perfect agreement, 0.0 is exactly what chance would give, and a
+    negative value means the predictions disagree more than chance would. The
+    correction matters on an imbalanced set: a model that always predicts the
+    common class agrees with the labels a lot, but it agrees exactly as often
+    as guessing that class every time, so it scores 0.0 here.
+    """
+    y_true, y_pred = _validate_labels(y_true, y_pred)
+
+    observed = float(np.mean(y_true == y_pred))
+    true_positive_share = float(np.mean(y_true == 1))
+    predicted_positive_share = float(np.mean(y_pred == 1))
+    expected = (
+        true_positive_share * predicted_positive_share
+        + (1.0 - true_positive_share) * (1.0 - predicted_positive_share)
+    )
+
+    if expected >= 1.0:
+        return 0.0
+
+    return float((observed - expected) / (1.0 - expected))
