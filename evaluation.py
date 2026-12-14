@@ -87,17 +87,8 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         if precision + recall > 0 else 0.0
     )
 
-    mcc_denominator = np.sqrt(
-        float(true_positive + false_positive)
-        * float(true_positive + false_negative)
-        * float(true_negative + false_positive)
-        * float(true_negative + false_negative)
-    )
-    matthews_corrcoef = (
-        (float(true_positive) * float(true_negative)
-         - float(false_positive) * float(false_negative)) / mcc_denominator
-        if mcc_denominator > 0 else 0.0
-    )
+    matthews = _mcc_from_counts(true_positive, true_negative,
+                                false_positive, false_negative)
 
     metrics = {
         "accuracy": float(accuracy),
@@ -112,7 +103,7 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         "false_discovery_rate": float(false_discovery_rate),
         "prevalence": float(prevalence),
         "negative_predictive_value": float(negative_predictive_value),
-        "matthews_corrcoef": float(matthews_corrcoef),
+        "matthews_corrcoef": float(matthews),
         "brier_score": brier_score(y_true, y_pred),
         "true_positive": int(true_positive),
         "true_negative": int(true_negative),
@@ -247,3 +238,60 @@ def expected_calibration_error(y_true: ArrayLike, y_prob: ArrayLike,
         error += float(np.sum(mask)) / y_true.size * gap
 
     return float(error)
+
+
+def _validate_labels(y_true: ArrayLike, y_pred: ArrayLike):
+    """Check two label sets are 0/1 of the same non-zero length."""
+    y_true = np.asarray(y_true).reshape(-1).astype(int)
+    y_pred = np.asarray(y_pred).reshape(-1).astype(int)
+
+    if y_true.size == 0:
+        raise ValueError("The dataset cannot be empty.")
+
+    if y_true.shape != y_pred.shape:
+        raise ValueError("Labels and predictions must have matching shapes.")
+
+    if not np.all(np.isin(y_true, [0, 1])):
+        raise ValueError("True labels must contain only 0 or 1.")
+
+    if not np.all(np.isin(y_pred, [0, 1])):
+        raise ValueError("Predicted labels must contain only 0 or 1.")
+
+    return y_true, y_pred
+
+
+def _mcc_from_counts(true_positive: int, true_negative: int,
+                     false_positive: int, false_negative: int) -> float:
+    """Matthews correlation from a confusion matrix; 0.0 when a row is empty."""
+    denominator = np.sqrt(
+        float(true_positive + false_positive)
+        * float(true_positive + false_negative)
+        * float(true_negative + false_positive)
+        * float(true_negative + false_negative)
+    )
+    if denominator == 0:
+        return 0.0
+    return float(
+        (float(true_positive) * float(true_negative)
+         - float(false_positive) * float(false_negative)) / denominator
+    )
+
+
+def matthews_corrcoef(y_true: ArrayLike, y_pred: ArrayLike) -> float:
+    """Correlation between true and predicted labels, from -1 to 1.
+
+    1.0 is perfect agreement, -1.0 is perfect disagreement and 0.0 is what an
+    uninformed guesser scores. It uses all four cells of the confusion matrix,
+    so a model that only ever predicts the common class scores 0.0 here even
+    though its accuracy looks high on an imbalanced set. When a row or column
+    of the matrix is empty the coefficient is undefined, and 0.0 is returned.
+    """
+    y_true, y_pred = _validate_labels(y_true, y_pred)
+
+    true_positive = int(np.sum((y_true == 1) & (y_pred == 1)))
+    true_negative = int(np.sum((y_true == 0) & (y_pred == 0)))
+    false_positive = int(np.sum((y_true == 0) & (y_pred == 1)))
+    false_negative = int(np.sum((y_true == 1) & (y_pred == 0)))
+
+    return _mcc_from_counts(true_positive, true_negative,
+                            false_positive, false_negative)
