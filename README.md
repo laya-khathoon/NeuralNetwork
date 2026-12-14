@@ -190,13 +190,16 @@ The `evaluation.py` module calculates:
 - False discovery rate (the complement of precision)
 - Prevalence (the share of rows whose true label is 1)
 - Negative predictive value (how often a predicted 0 is right)
-- Matthews correlation coefficient (-1 to 1, fair on imbalanced data)
+- Matthews correlation coefficient (-1 to 1, fair on imbalanced data; also
+  callable on its own as `matthews_corrcoef(y_true, y_pred)`)
 - Brier score (`brier_score`; mean squared error of the probabilities, 0 is
   perfect and 0.25 is what always answering 0.5 gives on a balanced set)
 - ROC AUC (`roc_auc_score`; 1 is a perfect ranking, 0.5 is a coin flip, and
   tied scores share their average rank, so it works on imbalanced data)
 - Expected calibration error (`expected_calibration_error`; the weighted gap
   between stated confidence and observed accuracy, 0 is perfectly calibrated)
+- Cohen's kappa (`cohens_kappa`; agreement with the chance level taken out, 1
+  is perfect, 0 is chance and a negative value is worse than chance)
 - True positives, true negatives, false positives, and false negatives
 
 The ROC AUC and the calibration error need a positive and a negative label to
@@ -206,7 +209,7 @@ The meaning of the positive class depends on how the dataset encodes its target 
 
 ## Testing
 
-The suite is 140 tests across 56 files. Run all of it:
+The suite is 153 tests across 58 files. Run all of it:
 
 ```powershell
 python -m pytest -q
