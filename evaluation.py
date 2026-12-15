@@ -320,3 +320,36 @@ def cohens_kappa(y_true: ArrayLike, y_pred: ArrayLike) -> float:
         return 0.0
 
     return float((observed - expected) / (1.0 - expected))
+
+
+def fbeta_score(y_true: ArrayLike, y_pred: ArrayLike,
+                beta: float = 2.0) -> float:
+    """F-beta score: the weighted harmonic mean of precision and recall.
+
+    A beta above 1 weighs recall more than precision (beta=2 is the usual
+    recall-leaning choice for when a missed positive costs more than a false
+    alarm), a beta below 1 weighs precision more, and beta=1 gives the
+    ordinary F1 score. It is 1.0 for perfect predictions and 0.0 when the
+    model predicts no positive or finds no positive, which is the same
+    convention precision and recall follow here.
+    """
+    y_true, y_pred = _validate_labels(y_true, y_pred)
+
+    if not np.isfinite(beta) or beta <= 0:
+        raise ValueError("Beta must be a positive number.")
+
+    true_positive = float(np.sum((y_true == 1) & (y_pred == 1)))
+    false_positive = float(np.sum((y_true == 0) & (y_pred == 1)))
+    false_negative = float(np.sum((y_true == 1) & (y_pred == 0)))
+
+    beta_squared = float(beta) * float(beta)
+    denominator = (
+        (1.0 + beta_squared) * true_positive
+        + beta_squared * false_negative
+        + false_positive
+    )
+
+    if denominator == 0:
+        return 0.0
+
+    return float((1.0 + beta_squared) * true_positive / denominator)
