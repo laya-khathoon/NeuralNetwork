@@ -200,6 +200,9 @@ The `evaluation.py` module calculates:
   between stated confidence and observed accuracy, 0 is perfectly calibrated)
 - Cohen's kappa (`cohens_kappa`; agreement with the chance level taken out, 1
   is perfect, 0 is chance and a negative value is worse than chance)
+- F-beta score (`fbeta_score`; precision and recall as one number, weighted by
+  beta: 2 leans towards recall, 0.5 towards precision, and 1 is the F1 score
+  the threshold metrics already report)
 - True positives, true negatives, false positives, and false negatives
 
 The ROC AUC and the calibration error need a positive and a negative label to
@@ -209,7 +212,7 @@ The meaning of the positive class depends on how the dataset encodes its target 
 
 ## Testing
 
-The suite is 153 tests across 58 files. Run all of it:
+The suite is 162 tests across 59 files. Run all of it:
 
 ```powershell
 python -m pytest -q
