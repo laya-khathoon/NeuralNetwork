@@ -55,15 +55,9 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         if true_positive + false_negative > 0 else 0.0
     )
 
-    specificity = (
-        true_negative / (true_negative + false_positive)
-        if true_negative + false_positive > 0 else 0.0
-    )
+    specificity = specificity_score(y_true, predicted_classes)
 
-    negative_predictive_value = (
-        true_negative / (true_negative + false_negative)
-        if true_negative + false_negative > 0 else 0.0
-    )
+    negative_predictive = negative_predictive_value(y_true, predicted_classes)
 
     false_positive_rate = (
         false_positive / (false_positive + true_negative)
@@ -102,7 +96,7 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         "false_negative_rate": float(false_negative_rate),
         "false_discovery_rate": float(false_discovery_rate),
         "prevalence": float(prevalence),
-        "negative_predictive_value": float(negative_predictive_value),
+        "negative_predictive_value": float(negative_predictive),
         "matthews_corrcoef": float(matthews),
         "brier_score": brier_score(y_true, y_pred),
         "true_positive": int(true_positive),
@@ -320,3 +314,42 @@ def cohens_kappa(y_true: ArrayLike, y_pred: ArrayLike) -> float:
         return 0.0
 
     return float((observed - expected) / (1.0 - expected))
+
+
+def specificity_score(y_true: ArrayLike, y_pred: ArrayLike) -> float:
+    """Share of the real negatives the model also called negative, from 0 to 1.
+
+    1.0 means every negative was caught, and 0.0 means every negative was
+    flagged as a positive. It is the true negative rate, the mirror image of
+    recall, and it is the number to read when a false alarm is the expensive
+    mistake. When the labels hold no negatives at all the rate is undefined,
+    so 0.0 is returned instead of raising.
+    """
+    y_true, y_pred = _validate_labels(y_true, y_pred)
+
+    true_negative = int(np.sum((y_true == 0) & (y_pred == 0)))
+    false_positive = int(np.sum((y_true == 0) & (y_pred == 1)))
+
+    if true_negative + false_positive == 0:
+        return 0.0
+
+    return float(true_negative / (true_negative + false_positive))
+
+
+def negative_predictive_value(y_true: ArrayLike, y_pred: ArrayLike) -> float:
+    """Share of the predicted negatives that really are negative, from 0 to 1.
+
+    It answers the question a cleared case asks: when the model says no, how
+    often is it right? A high value on an imbalanced set can sit next to a
+    low recall, because the few positives are easy to miss. When the model
+    predicted no negatives at all the value is undefined, so 0.0 is returned.
+    """
+    y_true, y_pred = _validate_labels(y_true, y_pred)
+
+    true_negative = int(np.sum((y_true == 0) & (y_pred == 0)))
+    false_negative = int(np.sum((y_true == 1) & (y_pred == 0)))
+
+    if true_negative + false_negative == 0:
+        return 0.0
+
+    return float(true_negative / (true_negative + false_negative))
