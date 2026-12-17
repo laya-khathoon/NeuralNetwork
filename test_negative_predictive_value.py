@@ -1,19 +1,33 @@
-from evaluation import evaluate_classification
+"""Negative predictive value: when the model says no, how often it is right."""
+import unittest
 
-# tn=1, fn=1 -> NPV 0.5
-metrics = evaluate_classification([1, 1, 0, 0], [0.9, 0.1, 0.9, 0.1])
-assert metrics["negative_predictive_value"] == 0.5
+from evaluation import negative_predictive_value
 
-# Perfect predictions give 1.0
-perfect = evaluate_classification([0, 1], [0.0, 1.0])
-assert perfect["negative_predictive_value"] == 1.0
 
-# No negative predictions at all: NPV falls back to 0.0, not a crash
-no_negatives = evaluate_classification([0, 1], [0.9, 0.9])
-assert no_negatives["negative_predictive_value"] == 0.0
+class NegativePredictiveValueTests(unittest.TestCase):
+    def test_every_cleared_case_is_really_negative(self):
+        self.assertEqual(negative_predictive_value([0, 0, 1], [0, 0, 1]), 1.0)
 
-# Every negative prediction is wrong
-all_wrong = evaluate_classification([1, 1], [0.1, 0.1])
-assert all_wrong["negative_predictive_value"] == 0.0
+    def test_a_cleared_case_that_was_positive_lowers_the_value(self):
+        self.assertEqual(negative_predictive_value([1, 0], [0, 0]), 0.5)
 
-print("Negative predictive value test passed!")
+    def test_no_predicted_negatives_returns_zero(self):
+        self.assertEqual(negative_predictive_value([0, 1], [1, 1]), 0.0)
+
+    def test_a_missed_positive_counts_against_the_cleared_cases(self):
+        # Two real negatives cleared and one positive cleared: 2 of 3 are right.
+        self.assertAlmostEqual(negative_predictive_value([0, 0, 1], [0, 0, 0]),
+                               2 / 3)
+
+    def test_it_matches_the_value_in_the_full_report(self):
+        from evaluation import evaluate_classification
+        y_true = [0, 1, 0, 1, 0]
+        y_pred = [0.1, 0.7, 0.3, 0.2, 0.4]
+        metrics = evaluate_classification(y_true, y_pred)
+        labels = [1 if p >= 0.5 else 0 for p in y_pred]
+        self.assertAlmostEqual(metrics["negative_predictive_value"],
+                               negative_predictive_value(y_true, labels))
+
+
+if __name__ == "__main__":
+    unittest.main()
