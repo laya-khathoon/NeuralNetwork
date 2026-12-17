@@ -183,13 +183,15 @@ The `evaluation.py` module calculates:
 - Precision
 - Recall
 - F1 score
-- Specificity (true negative rate)
+- Specificity (true negative rate; also callable on its own as
+  `specificity_score(y_true, y_pred)`)
 - False positive rate and false negative rate (the complements of specificity and recall)
 - Balanced accuracy (average of recall and specificity)
 - Youden's J (recall + specificity - 1; 0 means no better than chance)
 - False discovery rate (the complement of precision)
 - Prevalence (the share of rows whose true label is 1)
-- Negative predictive value (how often a predicted 0 is right)
+- Negative predictive value (how often a predicted 0 is right; also
+  callable on its own as `negative_predictive_value(y_true, y_pred)`)
 - Matthews correlation coefficient (-1 to 1, fair on imbalanced data; also
   callable on its own as `matthews_corrcoef(y_true, y_pred)`)
 - Brier score (`brier_score`; mean squared error of the probabilities, 0 is
@@ -209,7 +211,7 @@ The meaning of the positive class depends on how the dataset encodes its target 
 
 ## Testing
 
-The suite is 153 tests across 58 files. Run all of it:
+The suite is 163 tests across 60 files. Run all of it:
 
 ```powershell
 python -m pytest -q
