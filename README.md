@@ -203,6 +203,18 @@ The `evaluation.py` module calculates:
 - Cohen's kappa (`cohens_kappa`; agreement with the chance level taken out, 1
   is perfect, 0 is chance and a negative value is worse than chance)
 - True positives, true negatives, false positives, and false negatives
+- Confusion-matrix counts on their own (`confusion_matrix_counts(y_true,
+  y_pred)`; the same four numbers, for when the matrix is all you want)
+
+Two more functions help pick the threshold instead of accepting 0.5:
+
+- `threshold_sweep(y_true, y_prob, thresholds=None)` returns one row per
+  threshold from 0.1 to 0.9 (or a list you give) with precision, recall, F1 and
+  how many positives were predicted, lowest threshold first.
+- `best_threshold(y_true, y_prob, metric="f1_score")` returns the threshold
+  that scores best on precision, recall or F1. When several thresholds tie it
+  returns the middle of the winning run, which leaves the most room on either
+  side for new data.
 
 The ROC AUC and the calibration error need a positive and a negative label to
 be defined, so a single-class set reports the threshold metrics only.
@@ -211,7 +223,7 @@ The meaning of the positive class depends on how the dataset encodes its target 
 
 ## Testing
 
-The suite is 163 tests across 60 files. Run all of it:
+The suite is 192 tests across 62 files. Run all of it:
 
 ```powershell
 python -m pytest -q
