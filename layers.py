@@ -19,11 +19,33 @@ class DenseLayer:
 
     def forward(self, inputs):
         """Calculate the layer output."""
-        self.inputs = np.asarray(inputs, dtype=float)
+        data = np.asarray(inputs, dtype=float)
+
+        if data.ndim != 2:
+            raise ValueError(
+                f"Input must be a 2D array of samples by features, got "
+                f"{data.ndim} dimension(s)."
+            )
+
+        if data.shape[0] == 0:
+            raise ValueError("Input must hold at least one sample.")
+
+        expected = self.weights.shape[0]
+
+        if data.shape[1] != expected:
+            raise ValueError(
+                f"Input has {data.shape[1]} feature(s), this layer expects "
+                f"{expected}."
+            )
+
+        self.inputs = data
         return self.inputs @ self.weights + self.biases
 
     def backward(self, dvalues):
         """Calculate gradients for backpropagation."""
+        if self.inputs is None:
+            raise ValueError("Run forward() before backward().")
+
         samples = self.inputs.shape[0]
 
         self.dweights = self.inputs.T @ dvalues / samples
@@ -36,5 +58,8 @@ class DenseLayer:
 
     def update_parameters(self, learning_rate):
         """Update weights and biases using gradient descent."""
+        if self.dweights is None or self.dbiases is None:
+            raise ValueError("Run backward() before update_parameters().")
+
         self.weights -= learning_rate * self.dweights
         self.biases -= learning_rate * self.dbiases
