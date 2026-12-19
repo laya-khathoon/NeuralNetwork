@@ -38,10 +38,12 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
 
     predicted_classes = (y_pred >= threshold).astype(int)
 
-    true_positive = np.sum((y_true == 1) & (predicted_classes == 1))
-    true_negative = np.sum((y_true == 0) & (predicted_classes == 0))
-    false_positive = np.sum((y_true == 0) & (predicted_classes == 1))
-    false_negative = np.sum((y_true == 1) & (predicted_classes == 0))
+    counts = confusion_matrix_counts(y_true, predicted_classes)
+
+    true_positive = counts["true_positive"]
+    true_negative = counts["true_negative"]
+    false_positive = counts["false_positive"]
+    false_negative = counts["false_negative"]
 
     accuracy = (true_positive + true_negative) / y_true.size
 
@@ -112,6 +114,37 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
         metrics["expected_calibration_error"] = expected_calibration_error(y_true, y_pred)
 
     return metrics
+
+def confusion_matrix_counts(y_true: ArrayLike, y_pred: ArrayLike) -> dict[str, int]:
+    """Count the four cells of the confusion matrix.
+
+    `y_true` holds the real 0/1 labels and `y_pred` the predicted 0/1 classes,
+    so compare probabilities with a threshold first (`predict` does that). The
+    counts are the same four numbers `evaluate_classification` reports, for the
+    times only the matrix is wanted.
+    """
+    truth = np.asarray(y_true).reshape(-1).astype(int)
+    predicted = np.asarray(y_pred).reshape(-1).astype(int)
+
+    if truth.size == 0:
+        raise ValueError("The dataset cannot be empty.")
+
+    if truth.shape != predicted.shape:
+        raise ValueError("Labels and predictions must have matching shapes.")
+
+    if not np.all(np.isin(truth, [0, 1])):
+        raise ValueError("True labels must contain only 0 or 1.")
+
+    if not np.all(np.isin(predicted, [0, 1])):
+        raise ValueError("Predicted classes must contain only 0 or 1.")
+
+    return {
+        "true_positive": int(np.sum((truth == 1) & (predicted == 1))),
+        "true_negative": int(np.sum((truth == 0) & (predicted == 0))),
+        "false_positive": int(np.sum((truth == 0) & (predicted == 1))),
+        "false_negative": int(np.sum((truth == 1) & (predicted == 0))),
+    }
+
 
 def brier_score(y_true: ArrayLike, y_prob: ArrayLike) -> float:
     """Mean squared error between predicted probabilities and true labels.
