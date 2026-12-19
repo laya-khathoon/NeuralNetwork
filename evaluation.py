@@ -115,6 +115,48 @@ def evaluate_classification(y_true: ArrayLike, y_pred: ArrayLike,
 
     return metrics
 
+def threshold_sweep(y_true: ArrayLike, y_prob: ArrayLike,
+                    thresholds: ArrayLike | None = None) -> list[dict[str, float]]:
+    """Report precision, recall and F1 at several thresholds.
+
+    The threshold decides how confident a model has to be before it says yes,
+    and 0.5 is only a default. The sweep runs the same predictions through a
+    list of thresholds (0.1 to 0.9 in steps of 0.1 unless given) and returns one
+    row per threshold, lowest first, each with the predicted-positive count so
+    the cost of a lower threshold is visible.
+    """
+    y_true, y_prob = _validate_probabilities(y_true, y_prob)
+
+    if thresholds is None:
+        values = [round(0.1 * step, 1) for step in range(1, 10)]
+    else:
+        values = [float(value) for value in np.asarray(thresholds).reshape(-1)]
+        if not values:
+            raise ValueError("Give at least one threshold.")
+        if any(not 0 <= value <= 1 for value in values):
+            raise ValueError("Thresholds must be between 0 and 1.")
+
+    rows = []
+    for value in sorted(set(values)):
+        predicted = (y_prob >= value).astype(int)
+        counts = confusion_matrix_counts(y_true, predicted)
+        true_positive = counts["true_positive"]
+        positive_calls = true_positive + counts["false_positive"]
+        actual_positive = true_positive + counts["false_negative"]
+        precision = true_positive / positive_calls if positive_calls else 0.0
+        recall = true_positive / actual_positive if actual_positive else 0.0
+        f1_score = (2 * precision * recall / (precision + recall)
+                    if precision + recall else 0.0)
+        rows.append({
+            "threshold": float(value),
+            "precision": float(precision),
+            "recall": float(recall),
+            "f1_score": float(f1_score),
+            "predicted_positive": int(positive_calls),
+        })
+    return rows
+
+
 def confusion_matrix_counts(y_true: ArrayLike, y_pred: ArrayLike) -> dict[str, int]:
     """Count the four cells of the confusion matrix.
 
