@@ -157,6 +157,36 @@ def threshold_sweep(y_true: ArrayLike, y_prob: ArrayLike,
     return rows
 
 
+def best_threshold(y_true: ArrayLike, y_prob: ArrayLike,
+                   metric: str = "f1_score") -> dict[str, float]:
+    """Return the threshold that scores best on one metric.
+
+    The sweep runs from 0.05 to 0.95 in steps of 0.05 and the highest value of
+    `metric` wins. When several thresholds tie, the middle one of the winning
+    run is returned: on a clean separation every threshold between the two
+    groups scores the same, and the middle leaves the most room on either side
+    for data that is not quite so tidy. Only precision, recall and F1 are
+    offered, because accuracy on an imbalanced set rewards always saying no,
+    which is the choice a threshold is meant to make deliberate.
+    """
+    allowed = ("precision", "recall", "f1_score")
+
+    if metric not in allowed:
+        raise ValueError("Pick precision, recall or f1_score.")
+
+    rows = threshold_sweep(y_true, y_prob,
+                           [round(0.05 * step, 2) for step in range(1, 20)])
+
+    best_value = max(row[metric] for row in rows)
+    winners = [row["threshold"] for row in rows if row[metric] == best_value]
+
+    return {
+        "threshold": winners[len(winners) // 2],
+        "metric": metric,
+        "value": best_value,
+    }
+
+
 def confusion_matrix_counts(y_true: ArrayLike, y_pred: ArrayLike) -> dict[str, int]:
     """Count the four cells of the confusion matrix.
 
